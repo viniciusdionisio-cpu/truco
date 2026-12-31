@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Truco na mesa</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#5a1216">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Truco"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" id="ico">
+<meta name="claude:search" content="Jogo de truco paulista para celular, contra o computador, em dupla ou mano a mano. A pessoa joga cartas, pede truco, seis, nove e doze, aceita ou corre, até 12 tentos. Visual de mesa amarela de boteco com personagens desenhados. Jogo de cartas brasileiro, truco online, card game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{--mesa:#f7bd1e;--mesa2:#e39a0c;--vinho:#5a1216;--ink:#3a0c0e;--verm:#d21f2b;--azul:#1c4fa8;--papel:#fffdf6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--mesa);color:var(--ink);font:600 16px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:400 18px/1.1 "Lilita One",Nunito,sans-serif;min-height:48px;border:0;border-radius:12px;padding:8px 14px;cursor:pointer;color:#fff;background:var(--vinho);box-shadow:0 4px 0 #2c0608;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #2c0608}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--azul);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{height:100%;min-height:560px;display:flex;flex-direction:column;overflow:hidden}
+header{background:var(--vinho);color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,calc(50vw - 340px)) 8px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:10px;align-items:center}
+header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pl b{font:400 17px "Lilita One",sans-serif;display:flex;justify-content:space-between}
+.gr{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;max-width:110px}
+.gr i{height:9px;border-radius:9px 9px 7px 7px;background:#7d2a2e}
+.gr i.on{background:var(--mesa)}
+#vale{text-align:center;font:400 14px/1 "Lilita One",sans-serif}
+#vale strong{display:block;font-size:30px;font-weight:400;line-height:1}
+#rod{display:flex;gap:5px;justify-content:center;margin-top:4px}
+#rod i{width:11px;height:11px;border-radius:50%;border:2px solid #fff}
+#rod .w0{background:#58b4ff}#rod .w1{background:#ff5a4d}#rod .w-1{background:#fff}
+#menu{background:#7d2a2e;min-height:44px;width:44px;padding:0;display:grid;place-items:center}
+</style>
+<div id="app">
+<header><h1>Truco na mesa</h1>
+<div class="pl"><b>Nós <span id="s0">0</span></b><div class="gr" id="g0"></div></div>
+<div id="vale">Vale<strong id="v">1</strong><div id="rod"></div></div>
+<div class="pl"><b>Eles <span id="s1">0</span></b><div class="gr" id="g1"></div></div>
+<button id="menu" aria-label="Menu e regras"><svg width="22" height="18" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M2 2h18M2 9h18M2 16h18"/></svg></button>
+</header>
+<style>
+#mesa{flex:1;position:relative;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:". t ." "l c r" ". b .";gap:6px;padding:10px max(8px,calc(50vw - 340px)) 4px;align-items:center;justify-items:center;
+background:radial-gradient(ellipse 34px 34px at 88% 88%,transparent 27px,#e0a010 28px 31px,transparent 32px),radial-gradient(ellipse 34px 34px at 9% 14%,transparent 27px,#e0a010 28px 31px,transparent 32px),radial-gradient(ellipse at 40% 30%,#ffd144,var(--mesa) 55%,var(--mesa2))}
+.st{position:relative;display:flex;align-items:center;gap:6px}
+#p0{grid-area:b}#p1{grid-area:r;flex-direction:row-reverse;justify-self:end}#p2{grid-area:t}#p3{grid-area:l;justify-self:start}
+.duo #p1{grid-area:t;justify-self:center;flex-direction:row}
+.av{text-align:center;font:400 14px/1 "Lilita One",sans-serif;width:58px;border-radius:14px}
+.av svg{display:block;width:58px;height:58px;border-radius:50%;background:#fff3cc;border:3px solid var(--vinho)}
+.vez .av svg{border-color:var(--verm);box-shadow:0 0 0 4px #fff}
+.qt{font:800 13px Nunito,sans-serif}
+.sl{width:56px;height:80px;border-radius:7px;border:2px dashed #b9780a;flex:none}
+.bal{position:absolute;z-index:5;top:-4px;left:50%;background:#fff;border-radius:14px;padding:8px 12px;font:400 19px/1.1 "Lilita One",sans-serif;width:max-content;max-width:170px;box-shadow:0 3px 0 #a86b06;animation:pop .2s}
+#p1 .bal{left:auto;right:0;top:-46px}#p3 .bal{left:0;top:-46px}.duo #p1 .bal{left:62px;right:auto;top:0}#p2 .bal{left:62px;top:0}#p0 .bal{top:12px;transform:translateX(-50%)}
+.bal.g{background:var(--verm);color:#fff;font-size:25px}
+@keyframes pop{from{scale:.5}}
+.ca{position:relative;display:block;width:56px;height:80px;flex:none;border-radius:7px;background:var(--papel);box-shadow:0 0 0 1px #c9b98d,2px 4px 0 #a86b0699;color:#1d1a1a;font:400 24px/1 "Lilita One",sans-serif;padding:0;text-align:left}
+.ca.r{color:var(--verm)}
+.ca b{position:absolute;left:6px;top:5px;font-weight:400}
+.ca svg{position:absolute;right:12%;bottom:9%;width:58%}
+.ca.v{background:repeating-linear-gradient(45deg,#fff 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,#fff 0 2px,var(--azul) 2px 9px);border:4px solid #fff}
+.ca.novo{animation:joga .25s ease-out}
+.ca.win{outline:4px solid var(--verm);outline-offset:1px}
+@keyframes joga{from{transform:translateY(50px) rotate(14deg);opacity:.3}}
+#c{grid-area:c;text-align:center;font:400 14px "Lilita One",sans-serif}
+#mt{position:relative;width:78px;height:84px;margin:auto}
+#mt .ca{position:absolute;top:0;left:0}#mt .ca.v{left:20px;top:3px;rotate:90deg}
+.pq{display:flex}.pq .ca+.ca{margin-left:-14px}
+</style>
+<main id="mesa"><div class="st" id="p2"></div><div class="st" id="p3"></div>
+<div id="c"><div id="mt"></div><span id="man"></span></div>
+<div class="st" id="p1"></div><div class="st" id="p0"></div></main>
+<style>
+#pe{background:var(--verm);color:#fff;padding:8px max(12px,calc(50vw - 230px)) max(12px,env(safe-area-inset-bottom,0px))}
+#msg{text-align:center;min-height:24px;font-weight:800;margin:0 0 8px}
+#mao{display:flex;justify-content:center;gap:12px;height:126px}
+#mao .ca{width:86px;height:122px;font-size:36px;box-shadow:0 5px 0 #7c0d15;transition:transform .15s}
+#mao .ca:disabled{opacity:1;filter:brightness(.78)}
+#mao .ca.v:disabled{filter:none}
+#mao small{position:absolute;left:0;right:0;bottom:-3px;text-align:center;background:var(--mesa);color:var(--ink);font:800 13px/18px Nunito,sans-serif;border-radius:0 0 7px 7px}
+#mao .ca:has(small) svg{bottom:19%;width:52%}
+#ac{display:flex;gap:8px;margin-top:12px;min-height:52px}
+#ac button{flex:1;padding:8px 6px}
+#ac .f{background:var(--mesa);color:var(--ink);box-shadow:0 4px 0 #9a6206;font-size:21px}
+#ac [aria-pressed=true]{background:var(--azul);box-shadow:0 4px 0 #0c2a60}
+dialog{border:0;border-radius:18px;background:var(--papel);color:var(--ink);padding:20px;width:min(92vw,440px);max-height:88%;overflow:auto}
+dialog::backdrop{background:#2c0608cc}
+dialog h2{font:400 30px/1.05 "Lilita One",sans-serif;margin:0 0 10px}
+dialog h3{font:400 19px "Lilita One",sans-serif;margin:16px 0 4px}
+dialog p{margin:0 0 8px}
+.bt{display:grid;gap:12px;margin:14px 0}
+.ord{display:flex;gap:4px;font:400 18px "Lilita One",sans-serif;justify-content:space-between}
+</style>
+<section id="pe"><p id="msg" aria-live="polite">Embaralhando...</p><div id="mao"></div><div id="ac"></div></section>
+</div>
+<dialog id="dm"><h2 id="dt">Truco na mesa</h2><p id="dx"></p><p id="off">Guardando o jogo no celular...</p>
+<div class="bt"><button id="b4">Nova partida em dupla</button><button id="b2">Nova partida mano a mano</button><button id="bs">Som: ligado</button><button id="bf">Voltar ao jogo</button></div>
+<h3>Regras do truco paulista</h3>
+<p>Ganha quem fizer 12 tentos primeiro. Cada mão é melhor de três rodadas.</p>
+<p>Da mais fraca para a mais forte:</p><div class="ord"><span>4</span><span>5</span><span>6</span><span>7</span><span>Q</span><span>J</span><span>K</span><span>A</span><span>2</span><span>3</span></div>
+<h3>Manilha</h3><p>É a carta seguinte à vira, e ganha de todas. Se virou 7, a manilha é Q. Entre as manilhas: ouros, espadas, copas e paus, que é o zap.</p>
+<h3>Pedidos</h3><p>Truco vale 3, depois 6, 9 e 12. Quem corre dá ao outro lado o valor de antes do pedido.</p>
+<h3>Empate</h3><p>Empatou a primeira, quem ganha a segunda leva a mão. Empatou depois, leva quem ganhou a primeira. Se tudo empatar, ninguém marca.</p>
+<h3>Mão de 11</h3><p>Quem tem 11 vê as cartas (e as do parceiro) e escolhe: joga valendo 3 ou corre e perde 1. Não se pede truco. Com 11 a 11, todos jogam no escuro.</p>
+<h3>Carta virada</h3><p>Da segunda rodada em diante você pode jogar uma carta coberta. Ela não vale nada, mas esconde o jogo.</p></dialog>
+<script>
+// ---------- regras e computador ----------
+const R=['4','5','6','7','Q','J','K','A','2','3'],NM=['ouros','espadas','copas','paus'],MN=['Pica-fumo','Espadilha','Copeta','Zap'],NX={1:3,3:6,6:9,9:12};
+const baralho=()=>{const d=[];for(let r=0;r<10;r++)for(let s=0;s<4;s++)d.push({r,s});return d};
+const mistura=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const forca=(c,vira)=>c.cob?-1:c.r===(vira.r+1)%10?10+c.s:c.r;
+// quem ganha a rodada: número do jogador, ou -1 se empatou
+function rodada(t,vira){let m=-2,w=-1;for(const x of t){const f=forca(x.c,vira);if(f>m){m=f;w=x.p}else if(f===m&&w>=0&&w%2!==x.p%2)w=-1}return m<0?-1:w}
+// quem ganha a mão: 0 ou 1, -1 ninguém, null ainda não acabou
+function fim([a,b,c]){if(b===undefined)return null;if(a===-1&&b!==-1)return b;if(a!==-1&&(b===-1||a===b))return a;if(c===undefined)return null;return c!==-1?c:a}
+function escolheSim(h,q,t,res,vira){const o=[...h].sort((a,b)=>forca(a,vira)-forca(b,vira));if(!t.length)return o[o.length-1];const w=rodada(t,vira);if(w>=0&&w%2===q%2)return o[0];const m=Math.max(...t.map(x=>forca(x.c,vira)));return o.find(c=>forca(c,vira)>m||(res[0]===q%2&&forca(c,vira)===m))||o[0]}
+// chance de vitória de p, sorteando as cartas que ele não vê
+function chance(S,p,carta,N=160){let g=0;const eu=S.h[p],vis=[S.vira,...eu,...S.vistas,...S.t.filter(x=>!x.c.cob).map(x=>x.c)];
+ const resto=baralho().filter(d=>!vis.some(c=>c.r===d.r&&c.s===d.s));
+ for(let k=0;k<N;k++){mistura(resto);let i=0;const h=S.h.map((x,q)=>q===p?[...x]:x.map(()=>resto[i++]));let t=[...S.t],res=[...S.res],lead=S.lead,f=null,pri=carta;
+  while(f===null){while(t.length<S.n){const q=(lead+t.length)%S.n,c=pri&&q===p?pri:escolheSim(h[q],q,t,res,S.vira);if(q===p)pri=null;h[q].splice(h[q].indexOf(c),1);t.push({p:q,c})}
+   const w=rodada(t,S.vira);res.push(w<0?-1:w%2);if(w>=0)lead=w;t=[];f=fim(res)}
+  g+=f===-1?.5:f===p%2?1:0}
+ return g/N}
+function melhorCarta(S,p){let b=null,m=-9;for(const c of S.h[p]){const x=chance(S,p,c),n=x-.004*forca(c,S.vira);if(n>m){m=n;b={c,x}}}return b}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),pick=a=>a[Math.random()*a.length|0];
+const NP=[
+ '<path d="M50 4 90 50 50 96 10 50Z"/>',
+ '<path d="M50 4C62 26 92 40 92 62a20 20 0 0 1-36 12l8 22H36l8-22A20 20 0 0 1 8 62C8 40 38 26 50 4Z"/>',
+ '<path d="M50 94C20 68 6 52 6 32a22 22 0 0 1 44-6 22 22 0 0 1 44 6c0 20-14 36-44 62Z"/>',
+ '<path d="M50 4a21 21 0 0 1 18 32 21 21 0 1 1-12 36l8 24H36l8-24A21 21 0 1 1 32 36 21 21 0 0 1 50 4Z"/>'];
+const naipe=s=>`<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">${NP[s]}</svg>`;
+const nome=c=>`${R[c.r]} de ${NM[c.s]}`;
+const carta=(c,k='',tag='span',at='',ex='')=>c&&!c.cob?`<${tag} class="ca ${c.s%2?'':'r'} ${k}" ${at} ${tag==='span'?'role="img"':''} aria-label="${nome(c)}"><b>${R[c.r]}</b>${naipe(c.s)}${ex}</${tag}>`:`<${tag} class="ca v ${k}" ${at} ${tag==='span'?'role="img"':''} aria-label="Carta virada"></${tag}>`;
+const rosto=(pele,roupa,extra)=>`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 66c0-14 10-19 24-19s24 5 24 19Z" fill="${roupa}"/><path d="M26 40h12v10q-6 5-12 0Z" fill="${pele}"/><ellipse cx="32" cy="31" rx="14" ry="16" fill="${pele}"/><path d="M36 16q10 4 10 15T35 47q7-7 6-16T36 16Z" fill="#0002"/><circle cx="26.500" cy="31" r="2" fill="#2a1010"/><circle cx="37.500" cy="31" r="2" fill="#2a1010"/>${extra}</svg>`;
+const G=[null,
+ {n:'Tião',f:rosto('#b97a4b','#1c4fa8','<path d="M22 38q5-5 10-1 5-4 10 1-5 3-10 1-5 2-10-1Z" fill="#3a2012"/><path d="M4 23q28-9 56 0-5 5-28 4T4 23Z" fill="#c98d2b"/><path d="M18 21q1-15 14-15t14 15q-14-4-28 0Z" fill="#e7b04a"/><path d="M18 21q14-4 28 0v-4q-14-4-28 0Z" fill="#8c2a1c"/>')},
+ {n:'Zeca',f:rosto('#8a5433','#f2f2ea','<path d="M26 39q6 6 12 0Z" fill="#fff"/><path d="M17 24q0-17 15-17t15 17Z" fill="#d21f2b"/><path d="M30 24h26q0-6-12-6Z" fill="#96121c"/>')},
+ {n:'Nena',f:rosto('#e0a47a','#7b2d8a','<path d="M27 39q5 4 10 0" stroke="#b31d2a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M16 36Q12 9 32 9t16 27q0-12-9-17-9 6-21 5-2 5-2 12Z" fill="#33180f"/><circle cx="32" cy="8" r="7" fill="#33180f"/><circle cx="17" cy="39" r="2.500" fill="#f7bd1e"/><circle cx="47" cy="39" r="2.500" fill="#f7bd1e"/>')}];
+let sv={pt:[0,0],n:4,som:true,vit:[0,0],dono:0};
+try{const x=JSON.parse(localStorage.getItem('truco1'));if(x&&x.pt&&x.vit)sv={...sv,...x}}catch{}
+const salva=()=>{try{localStorage.setItem('truco1',JSON.stringify(sv))}catch{}};
+let S,gid=0,resp=null,op=null,cobre=false,fala={},ac;
+// som
+function toque(tp){if(!sv.som||!ac||ac.state!=='running')return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime,[f,f2,d]={carta:[190,70,.09],truco:[330,130,.4],ganha:[440,880,.3],perde:[260,110,.35]}[tp];o.type=tp==='truco'?'sawtooth':'triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+document.addEventListener('click',()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}},true);
+// uma partida abandonada simplesmente nunca continua
+const espera=ms=>{const g=gid;return new Promise(r=>setTimeout(()=>g===gid&&r(),ms))};
+const pede=o=>new Promise(r=>{op=o;resp=r;tela()});
+const responde=x=>{const r=resp;if(!r)return;resp=null;op=null;r(x)};
+const msg=t=>{$('msg').textContent=t};
+async function diz(p,t,g,ms=1100){fala={[p]:{t,g}};if(g)toque('truco');tela();await espera(ms);fala={};tela()}
+function tela(){
+ for(const k of[0,1]){$('s'+k).textContent=sv.pt[k];$('g'+k).innerHTML=Array.from({length:12},(_,i)=>`<i class="${i<sv.pt[k]?'on':''}"></i>`).join('')}
+ if(!S)return;
+ $('v').textContent=S.v;$('rod').innerHTML=[0,1,2].map(i=>`<i class="${S.res[i]===undefined?'':'w'+S.res[i]}"></i>`).join('');
+ $('mesa').className=S.n===2?'duo':'';
+ const vez=(S.lead+S.t.length)%S.n,mr=(S.vira.r+1)%10;
+ for(let p=0;p<4;p++){const e=$('p'+p);e.hidden=p>=S.n;if(p>=S.n){e.innerHTML='';continue}
+  const j=S.t.find(x=>x.p===p),b=fala[p];
+  e.className='st'+(vez===p&&!S.pausa&&S.t.length<S.n?' vez':'');
+  e.innerHTML=(p?`<div class="av">${G[p].f}${G[p].n} <span class="qt">(${S.h[p].length})</span></div>`:'')+(p===2&&S.abre?`<div class="pq">${S.h[2].map(c=>carta(c)).join('')}</div>`:j?carta(j.c,(j===S.nova?'novo ':'')+(S.win===p?'win':'')):'<span class="sl"></span>')+(b?`<div class="bal ${b.g?'g':''}">${b.t}</div>`:'')}
+ S.nova=null;
+ $('mt').innerHTML=carta(null)+carta(S.vira);$('man').textContent='Manilha: '+R[mr];
+ const minha=op==='joga';
+ $('mao').innerHTML=S.h[0].map((c,i)=>S.ferro||(cobre&&minha)?carta(null,'','button',`data-i="${i}" ${minha?'':'disabled'}`):carta(c,'','button',`data-i="${i}" ${minha?'':'disabled'}`,c.r===mr?`<small>${MN[c.s]}</small>`:'')).join('');
+ let a='';
+ if(op==='joga'){const pd=pode(0);a=`<button class="f" data-a="truco" ${pd?'':'disabled'}>${S.v===12?'Vale 12':['Truco!','Seis!','Nove!','Doze!'][[1,3,6,9].indexOf(S.v)]}</button>`+(S.res.length&&!S.ferro?`<button data-a="cobre" aria-pressed="${cobre}">Carta virada</button>`:'')}
+ else if(Array.isArray(op))a=op.map(([k,t,f])=>`<button class="${f?'f':''}" data-a="${k}">${t}</button>`).join('');
+ $('ac').innerHTML=a}
+const pode=t=>S.v<12&&S.ult!==t&&sv.pt[0]<11&&sv.pt[1]<11;
+const GR={3:['Truco!','Truco, ladrão!','É truco!'],6:['Seis!','Seis, marreco!'],9:['Nove!'],12:['Doze!']};
+const visao=p=>melhor(p);
+function melhor(p){return S.t.some(x=>x.p===p)||!S.h[p].length?chance(S,p,null):melhorCarta(S,p).x}
+// devolve quem ganhou se alguém correu, senão null
+async function pedido(p){let time=p%2;
+ for(;;){const nv=NX[S.v];S.pausa=true;await diz(p,pick(GR[nv]),true,1300);const o=1-time;let r;
+  if(o===0){let d='';if(S.n===4){const x=visao(2);d=x>.6?' Zeca: "Vamo que eu tô bem!"':x>.4?' Zeca: "Dá pra encarar."':' Zeca: "Tô fraco, parceiro."'}
+   msg(`${G[p].n} pediu ${nv===3?'truco':nv}.${d}`);r=await pede([['corre','Correr'],['aceita','Aceitar'],...(nv<12?[['sobe','Pedir '+NX[nv],1]]:[])]);
+   if(r!=='sobe')await diz(0,r==='corre'?'Corri...':'Cai!',false,800);p=r==='sobe'?0:p}
+  else{const qs=S.n===4?[1,3]:[1],xs=qs.map(visao),x=Math.max(...xs)-.07,q=qs[xs.indexOf(Math.max(...xs))],lim=.5-S.v/(2*nv)+(Math.random()-.5)*.14;
+   msg('Eles estão pensando...');await espera(700);
+   r=nv<12&&(x>.7&&Math.random()<.75||Math.random()<.03)?'sobe':x>lim?'aceita':'corre';
+   if(r!=='sobe')await diz(q,r==='corre'?pick(['Corro...','Tô fora.','Leva essa.']):pick(['Cai!','Desce!','Pode vir!']),false,1100);else p=q}
+  if(r==='corre'){S.pausa=false;return time}
+  S.v=nv;S.ult=time;
+  if(r==='aceita'){S.pausa=false;tela();return null}
+  time=o}}
+function joga(p,c,cob){S.h[p].splice(S.h[p].indexOf(c),1);S.nova={p,c:cob?{...c,cob}:c};S.t.push(S.nova);toque('carta');tela()}
+async function mao(){
+ const d=mistura(baralho()),n=sv.n;cobre=false;fala={};
+ S={n,h:Array.from({length:n},()=>d.splice(0,3)),vira:d.pop(),t:[],vistas:[],res:[],lead:sv.dono%n,v:1,ult:-1,ferro:sv.pt[0]===11&&sv.pt[1]===11};
+ msg('Cartas na mesa.');tela();await espera(500);
+ if(S.ferro){msg('Onze a onze: todo mundo joga no escuro!');await espera(1600)}
+ else if(sv.pt[0]===11){S.abre=n===4;msg('Mão de 11. Vai jogar valendo 3?');if(await pede([['corre','Correr (perde 1)'],['vai','Jogar',1]])==='corre')return[1,1];S.abre=false;S.v=3}
+ else if(sv.pt[1]===11){msg('Mão de 11 deles...');await espera(900);const x=Math.max(...(n===4?[1,3]:[1]).map(visao));if(x<.36){await diz(1,'Não vou.',false,1200);return[0,1]}await diz(1,'Vamos jogar!',false,1100);S.v=3}
+ let dica=false;
+ for(;;){
+  while(S.t.length<n){const p=(S.lead+S.t.length)%n;
+   if(p===0){msg(S.ferro?'Sua vez: escolha no escuro.':'Sua vez.');const r=await pede('joga');
+    if(r==='truco'){const w=await pedido(0);if(w!==null)return[w,S.v];continue}
+    const cob=cobre;cobre=false;joga(0,S.h[0][r],cob);await espera(350);continue}
+   msg(`Vez ${p===3?'da':'do'} ${G[p].n}.`);tela();await espera(750);
+   if(S.ferro){joga(p,pick(S.h[p]));await espera(300);continue}
+   const m=melhorCarta(S,p);
+   if(p%2){if(pode(1)&&sv.pt[1]+S.v<12&&(m.x>.68&&Math.random()<(S.res.length?.8:.45)||m.x<.35&&Math.random()<.06)){const w=await pedido(p);if(w!==null)return[w,S.v];continue}}
+   else if(!dica&&m.x>.76&&pode(0)){dica=true;await diz(p,'Pede truco!',false,1200)}
+   joga(p,m.c);await espera(300)}
+  const w=rodada(S.t,S.vira);S.win=w;S.res.push(w<0?-1:w%2);S.pausa=true;
+  msg(w<0?'Empatou! Cangou a rodada.':w===0?'Você levou a rodada.':`${G[w].n} levou a rodada.`);tela();await espera(1500);
+  S.vistas.push(...S.t.filter(x=>!x.c.cob).map(x=>x.c));S.t=[];S.win=null;S.pausa=false;if(w>=0)S.lead=w;
+  const f=fim(S.res);if(f!==null)return[f,S.v]}}
+async function partida(){
+ for(;;){const[w,v]=await mao();sv.dono=(sv.dono+1)%4;
+  if(w>=0){sv.pt[w]=Math.min(12,sv.pt[w]+v);toque(w?'perde':'ganha')}
+  msg(w<0?'Tudo empatado: ninguém marca.':`${w?'Eles marcaram':'Nós marcamos'} ${v}.`);
+  if(sv.pt[w]>=12){sv.vit[w]++;salva();tela();const pl=sv.pt.join(' a ');await espera(900);sv.pt=[0,0];salva();abre(w?'Eles levaram essa':'Ganhamos!',`Fim de partida: ${pl}.`,true);return}
+  salva();tela();await espera(1500)}}
+function comeca(n){gid++;resp=null;op=null;if(n){sv.n=n;sv.pt=[0,0];salva()}if($('dm').open)$('dm').close();partida()}
+let acabou=false;
+function abre(t,x,f){acabou=!!f;$('dt').textContent=t;$('dx').textContent=`${x} Partidas: nós ${sv.vit[0]}, eles ${sv.vit[1]}.`;$('bf').textContent=f?'Jogar de novo':'Voltar ao jogo';$('bs').textContent='Som: '+(sv.som?'ligado':'desligado');if(!$('dm').open)$('dm').showModal();$('dm').scrollTop=0}
+$('menu').onclick=()=>abre('Truco na mesa',sv.n===4?'Você e Zeca contra Tião e Nena.':'Você contra Tião.');
+$('b4').onclick=()=>{acabou=false;comeca(4)};$('b2').onclick=()=>{acabou=false;comeca(2)};
+$('bf').onclick=()=>$('dm').close();
+$('dm').onclose=()=>{if(acabou){acabou=false;comeca(sv.n)}};
+$('bs').onclick=()=>{sv.som=!sv.som;salva();$('bs').textContent='Som: '+(sv.som?'ligado':'desligado')};
+$('mao').onclick=e=>{const b=e.target.closest('[data-i]');if(b&&op==='joga')responde(+b.dataset.i)};
+$('ac').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(a==='cobre'){cobre=!cobre;msg(cobre?'Escolha a carta que vai virada.':'Sua vez.');tela()}else responde(a)};
+comeca();
+}
+</script><script>
+{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.scale(180/512,180/512);
+const q=(cor,...a)=>{x.fillStyle=cor;x.fillRect(...a)};
+q('#f7bd1e',0,0,512,512);x.save();x.translate(256,300);x.rotate(-.24);q('#fff',-168,-204,224,314);q('#1c4fa8',-154,-190,196,286);x.restore();
+x.translate(256,260);x.rotate(.16);q('#a86b06',-56,-150,220,314);q('#fffdf6',-66,-162,220,314);x.translate(-46,-100);x.scale(1.8,1.8);x.fillStyle='#1d1a1a';
+x.fill(new Path2D('M50 4a21 21 0 0 1 18 32 21 21 0 1 1-12 36l8 24H36l8-24A21 21 0 1 1 32 36 21 21 0 0 1 50 4Z'));document.getElementById('ico').href=c.toDataURL()}
+{const o=document.getElementById('off');
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{o.textContent='Pronto para jogar sem internet.'}).catch(()=>{if(!navigator.serviceWorker.controller)o.textContent='Ainda não guardou o jogo. Abra de novo com internet.'});
+else o.textContent='Este navegador não guarda o jogo para usar sem internet.';}
+</script></body></html>
