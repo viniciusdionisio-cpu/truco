@@ -238,7 +238,7 @@ const q=(cor,...a)=>{x.fillStyle=cor;x.fillRect(...a)};
 q('#f7bd1e',0,0,512,512);x.save();x.translate(256,300);x.rotate(-.24);q('#fff',-168,-204,224,314);q('#1c4fa8',-154,-190,196,286);x.restore();
 x.translate(256,260);x.rotate(.16);q('#a86b06',-56,-150,220,314);q('#fffdf6',-66,-162,220,314);x.translate(-46,-100);x.scale(1.8,1.8);x.fillStyle='#1d1a1a';
 x.fill(new Path2D('M50 4a21 21 0 0 1 18 32 21 21 0 1 1-12 36l8 24H36l8-24A21 21 0 1 1 32 36 21 21 0 0 1 50 4Z'));document.getElementById('ico').href=c.toDataURL()}
-{const o=document.getElementById('off');
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{o.textContent='Pronto para jogar sem internet.'}).catch(()=>{if(!navigator.serviceWorker.controller)o.textContent='Ainda não guardou o jogo. Abra de novo com internet.'});
-else o.textContent='Este navegador não guarda o jogo para usar sem internet.';}
+{const o=document.getElementById('off'),a=document.createElement('p');a.style.cssText='position:absolute;left:8px;right:8px;bottom:92px;margin:0;text-align:center;font-weight:800;z-index:4';const diz=t=>{o.textContent=a.textContent=t};if(!navigator.serviceWorker?.controller)document.getElementById('mesa').append(a);diz('Guardando o jogo no celular. Não feche ainda...');
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.match('./')).then(g=>{if(!g)throw 0;diz('Pronto para jogar sem internet.');setTimeout(()=>a.remove(),15000)}).catch(()=>{diz(navigator.onLine?'Não consegui guardar o jogo. Feche e abra de novo com internet.':'Sem internet.')});
+else diz('Este navegador não guarda o jogo para usar sem internet.');}
 </script></body></html>
